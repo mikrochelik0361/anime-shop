@@ -1,0 +1,145 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Личный кабинет - FigurineFox{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: 2rem auto;
+    }
+    
+    .profile-header {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+    
+    .avatar {
+        width: 80px;
+        height: 80px;
+        background: #A0522D;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        color: white;
+    }
+    
+    .profile-info h2 {
+        color: #A0522D;
+        margin-bottom: 0.5rem;
+    }
+    
+    .profile-info p {
+        color: #8B4513;
+    }
+    
+    .orders-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .orders-section h3 {
+        color: #A0522D;
+        margin-bottom: 1.5rem;
+    }
+    
+    .order-card {
+        border: 2px solid #FFE4C4;
+        border-radius: 10px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 1rem;
+    }
+    
+    .order-status {
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+    }
+    
+    .status-pending { background: #FFE4C4; color: #A0522D; }
+    .status-paid { background: #D4EDDA; color: #155724; }
+    .status-shipped { background: #CCE5FF; color: #004085; }
+    
+    .empty-orders {
+        text-align: center;
+        padding: 3rem;
+        color: #8B4513;
+    }
+
+    .status-cancelled { background: #F8D7DA; color: #721C24; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        <div class="avatar">👤</div>
+        <div class="profile-info">
+            <h2>{{ user.username }}</h2>
+            <p>📧 {{ user.email }}</p>
+            <p>📅 Дата регистрации: {{ user.date_joined|date:"d.m.Y" }}</p>
+        </div>
+    </div>
+    
+    <div class="orders-section">
+    <h3>📦 Мои заказы</h3>
+    
+    {% if orders %}
+        {% for order in orders %}
+        <div class="order-card">
+            <div class="order-header">
+                <span><strong>Заказ #{{ order.id }}</strong></span>
+                <span class="order-status status-{{ order.status }}">
+                    {% if order.status == 'pending' %}В обработке
+                    {% elif order.status == 'paid' %}Оплачен
+                    {% elif order.status == 'shipped' %}Отправлен
+                    {% elif order.status == 'delivered' %}Доставлен
+                    {% elif order.status == 'cancelled' %}Отменён
+                    {% endif %}
+                </span>
+            </div>
+            <p>Сумма: <strong>{{ order.total }} ₽</strong></p>
+            <p>Дата: {{ order.created|date:"d.m.Y H:i" }}</p>
+            
+            <!-- Кнопки действий -->
+            <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                {% if order.status == 'pending' %}
+                    <form method="post" action="{% url 'shop:order_pay' order.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn" style="background: #27ae60;">💳 Оплатить</button>
+                    </form>
+                {% endif %}
+                
+                {% if order.can_cancel %}
+                    <form method="post" action="{% url 'shop:order_cancel' order.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-remove" style="background: #FFE4C4; color: #A0522D;">❌ Отменить</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-orders">
+            <p>У вас пока нет заказов</p>
+            <a href="{% url 'shop:home' %}" class="btn">Перейти к покупкам</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

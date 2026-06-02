@@ -1,0 +1,226 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Добавить товар - FigurineFox{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        max-width: 700px;
+        margin: 2rem auto;
+        background: white;
+        padding: 2.5rem;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .form-container h2 {
+        text-align: center;
+        color: #A0522D;
+        margin-bottom: 2rem;
+        font-size: 1.8rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #5D4037;
+        font-weight: 600;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border: 2px solid #FFE4C4;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: border-color 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #A0522D;
+        outline: none;
+    }
+    
+    .btn-submit {
+        width: 100%;
+        padding: 1rem;
+        background: #A0522D;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: background 0.3s;
+        margin-top: 1rem;
+    }
+    
+    .btn-submit:hover {
+        background: #8B4513;
+    }
+    
+    .errorlist {
+        color: #E74C3C;
+        list-style: none;
+        font-size: 0.9rem;
+        margin-top: 0.3rem;
+    }
+    
+    .help-text {
+        color: #8B4513;
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+    }
+    
+    /* Разделитель секций */
+    .section-divider {
+        border: none;
+        border-top: 2px solid #FFE4C4;
+        margin: 2rem 0;
+    }
+    
+    .section-title {
+        color: #A0522D;
+        font-size: 1.3rem;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h2>🎎 Добавить новый товар</h2>
+    
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- === ОСНОВНЫЕ ПОЛЯ === -->
+        <div class="form-group">
+            <label for="id_category">Категория</label>
+            {{ form.category }}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_name">Название товара</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <ul class="errorlist">{{ form.name.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_slug">URL-имя (slug)</label>
+            {{ form.slug }}
+            <div class="help-text">Используется в адресе страницы: /product/<slug>/</div>
+            {% if form.slug.errors %}
+                <ul class="errorlist">{{ form.slug.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_description">Описание</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <ul class="errorlist">{{ form.description.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_price">Цена (₽)</label>
+            {{ form.price }}
+            {% if form.price.errors %}
+                <ul class="errorlist">{{ form.price.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_stock">Количество на складе</label>
+            {{ form.stock }}
+            {% if form.stock.errors %}
+                <ul class="errorlist">{{ form.stock.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_rating">Рейтинг (1-5)</label>
+            {{ form.rating }}
+            {% if form.rating.errors %}
+                <ul class="errorlist">{{ form.rating.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_image">Фото товара</label>
+            {{ form.image }}
+            {% if form.image.errors %}
+                <ul class="errorlist">{{ form.image.errors }}</ul>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="id_extra_images">Дополнительные фото</label>
+            {{ form.extra_images }}
+            <div class="help-text">Зажмите Ctrl, чтобы выбрать несколько файлов</div>
+            {% if form.extra_images.errors %}
+                <ul class="errorlist">{{ form.extra_images.errors }}</ul>
+            {% endif %}
+        </div>
+
+        <hr class="section-divider">
+        
+        <!-- === ХАРАКТЕРИСТИКИ === -->
+        <h3 class="section-title">📋 Характеристики</h3>
+        
+        <div class="form-group">
+            <label for="id_material">Материал</label>
+            {{ form.material }}
+            <div class="help-text">Например: ПВХ, Текстиль, Пластик, Резина</div>
+            {% if form.material.errors %}
+                <ul class="errorlist">{{ form.material.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_sizes">Размеры</label>
+            {{ form.sizes }}
+            <div class="help-text">Укажите через запятую: S, M, L, XL или 160-165, 170-175. Оставьте пустым для товаров без размеров.</div>
+            {% if form.sizes.errors %}
+                <ul class="errorlist">{{ form.sizes.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_height">Размер</label>
+            {{ form.height }}
+            <div class="help-text">Например: 25 см, 1/7 масштаб</div>
+            {% if form.height.errors %}
+                <ul class="errorlist">{{ form.height.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_weight">Вес</label>
+            {{ form.weight }}
+            <div class="help-text">Например: 300 г, 1.5 кг</div>
+            {% if form.weight.errors %}
+                <ul class="errorlist">{{ form.weight.errors }}</ul>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="id_manufacturer">Производитель</label>
+            {{ form.manufacturer }}
+            <div class="help-text">Например: Good Smile Company, SEGA, Banpresto</div>
+            {% if form.manufacturer.errors %}
+                <ul class="errorlist">{{ form.manufacturer.errors }}</ul>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn-submit">✅ Добавить товар</button>
+    </form>
+</div>
+{% endblock %}

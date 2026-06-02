@@ -1,0 +1,572 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ product.name }} - FigurineFox{% endblock %}
+
+{% block extra_css %}
+<style>
+    .product-page {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .gallery {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;  
+    }   
+    
+    .thumbnails {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 80px;
+        align-items: center;  
+    }
+    
+    .thumbnails img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color 0.3s;
+    }
+    
+    .thumbnails img:hover, .thumbnails img.active {
+        border-color: #A0522D;
+    }
+    
+    .main-image {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #FFF8F0;
+        border-radius: 15px;
+        min-height: 500px;
+        padding: 20px;
+    }
+    
+    .main-image img {
+        max-width: 100%;
+        max-height: 480px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    }
+    
+    .product-info h1 {
+        font-size: 1.8rem;
+        color: #5D4037;
+        margin-bottom: 0.5rem;
+    }
+    
+    .rating-block {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 1rem 0;
+    }
+    
+    .stars {
+        color: #FFB800;
+        font-size: 1.2rem;
+    }
+    
+    .price-block {
+        margin: 1.5rem 0;
+    }
+    
+    .old-price {
+        text-decoration: line-through;
+        color: #999;
+        font-size: 1.1rem;
+    }
+    
+    .current-price {
+        font-size: 2.5rem;
+        color: #A0522D;
+        font-weight: bold;
+    }
+    
+    .discount-badge {
+        display: inline-block;
+        background: #E74C3C;
+        color: white;
+        padding: 0.3rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        margin-left: 1rem;
+    }
+    
+    .buy-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+    
+    .btn-buy {
+        background: #A0522D;
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+        text-decoration: none;
+        display: block;
+        transition: background 0.3s;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+    }
+    
+    .btn-buy:hover {
+        background: #8B4513;
+    }
+    
+    .btn-cart {
+        background: #FFE4C4;
+        color: #A0522D;
+        padding: 1rem 2rem;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 1.1rem;
+        text-decoration: none;
+        display: block;
+        transition: background 0.3s;
+        border: 2px solid #A0522D;
+        cursor: pointer;
+        width: 100%;
+    }
+    
+    .btn-cart:hover {
+        background: #FFDAB9;
+    }
+    
+    .specs {
+        margin-top: 2rem;
+    }
+    
+    .specs h3 {
+        color: #A0522D;
+        margin-bottom: 1rem;
+        font-size: 1.3rem;
+    }
+    
+    .spec-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        border-bottom: 1px dashed #FFE4C4;
+    }
+    
+    .spec-label {
+        color: #8B4513;
+    }
+    
+    .spec-value {
+        color: #5D4037;
+        font-weight: 500;
+    }
+    
+    .description-block {
+        margin-top: 2rem;
+        padding: 1.5rem;
+        background: #FFF8F0;
+        border-radius: 10px;
+        position: relative;
+    }
+
+    .description-text {
+        position: relative;
+    }
+    
+    .description-block h3 {
+        color: #A0522D;
+        margin-bottom: 1rem;
+    }
+    
+    .similar-products {
+        margin-top: 3rem;
+    }
+    
+    .similar-products h2 {
+        color: #A0522D;
+        margin-bottom: 1.5rem;
+        font-size: 1.5rem;
+    }
+    
+    .similar-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .similar-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+        text-decoration: none;
+        color: inherit;
+    }
+    
+    .similar-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .similar-image {
+        height: 200px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #FFF8F0;
+        padding: 10px;
+    }
+    
+    .similar-image img {
+        max-width: 100%;
+        max-height: 180px;
+        object-fit: contain;
+    }
+    
+    .similar-info {
+        padding: 1rem;
+    }
+    
+    .similar-price {
+        color: #A0522D;
+        font-weight: bold;
+        font-size: 1.2rem;
+    }
+    
+    .wishlist-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: white;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        font-size: 1.2rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    
+    .reviews-section {
+        margin-top: 3rem;
+        background: white;
+        border-radius: 15px;
+        padding: 2rem;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .reviews-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    
+    .review-card {
+        border-bottom: 1px solid #FFE4C4;
+        padding: 1.5rem 0;
+    }
+    
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+    }
+    
+    .review-author {
+        font-weight: bold;
+        color: #5D4037;
+    }
+    
+    .review-date {
+        color: #999;
+        font-size: 0.9rem;
+    }
+    
+    .review-text {
+        color: #5D4037;
+        line-height: 1.6;
+    }
+    
+    .breadcrumb {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        color: #8B4513;
+    }
+    
+    .breadcrumb a {
+        color: #A0522D;
+        text-decoration: none;
+    }
+    
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .product-page {
+            grid-template-columns: 1fr;
+        }
+        .gallery {
+            flex-direction: column-reverse;
+        }
+        .thumbnails {
+            flex-direction: row;
+            width: 100%;
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="breadcrumb">
+    <a href="{% url 'shop:home' %}">Главная</a>
+    <span>/</span>
+    <span>{{ product.category.name }}</span>
+    <span>/</span>
+    <span>{{ product.name }}</span>
+</div>
+
+<div class="product-page" style="align-items: start;">
+    <div class="gallery" style="align-items: center;">
+        <div class="thumbnails">
+            <!-- Главное фото товара -->
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="active" onclick="changeImage(this.src)" alt="Главное фото">
+            {% endif %}
+    
+            <!-- Дополнительные фото из галереи -->
+            {% for img in product.images.all %}
+                <img src="{{ img.image.url }}" onclick="changeImage(this.src)" alt="{{ img.alt_text|default:product.name }}">
+            {% endfor %}
+    
+            {% if not product.image and not product.images.all %}
+                <div style="width: 80px; height: 80px; background: #ddd; display: flex; align-items: center; justify-content: center; border-radius: 8px;">🎎</div>
+            {% endif %}
+        </div>
+        <div class="main-image">
+            {% if product.image %}
+                <img id="mainImg" src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+                <span style="font-size: 8rem;">🎎</span>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="product-info">
+        <h1>{{ product.name }}</h1>
+        
+        <div class="rating-block">
+            <span class="stars">⭐⭐⭐⭐⭐</span>
+            <span>{{ product.rating }} · {{ reviews.count }} оценки</span>
+        </div>
+        
+        <div class="price-block">
+            <div>
+                <span class="current-price">{{ product.price }} ₽</span>
+
+                
+            </div>
+        </div>
+        
+        <div class="buy-buttons">
+            {% if product.stock > 0 %}
+                {% if user.is_authenticated %}
+                    <a href="{% url 'shop:add_to_cart' product.id %}" class="btn-buy">🛒 Добавить в корзину</a>
+                {% else %}
+                    <a href="/admin/login/" class="btn-buy">Войти, чтобы купить</a>
+                {% endif %}
+            {% else %}
+                <span class="btn-buy" style="background: #999; cursor: not-allowed;">❌ Нет в наличии</span>
+            {% endif %}
+            <a href="{% url 'shop:home' %}" class="btn-cart">← Вернуться к каталогу</a>
+        </div>
+        
+        <div class="specs">
+            <h3>Характеристики</h3>
+            
+            {% if product.material %}
+            <div class="spec-row">
+                <span class="spec-label">Материал</span>
+                <span class="spec-value">{{ product.material }}</span>
+            </div>
+            {% endif %}
+            
+            {% if product.sizes %}
+            <div class="spec-row">
+                <span class="spec-label">Размеры</span>
+                <span class="spec-value">{{ product.sizes }}</span>
+            </div>
+            {% endif %}
+            
+            {% if product.height %}
+            <div class="spec-row">
+                <span class="spec-label">Размер</span>
+                <span class="spec-value">{{ product.height }}</span>
+            </div>
+            {% endif %}
+            
+            {% if product.weight %}
+            <div class="spec-row">
+                <span class="spec-label">Вес</span>
+                <span class="spec-value">{{ product.weight }}</span>
+            </div>
+            {% endif %}
+            
+            {% if product.manufacturer %}
+            <div class="spec-row">
+                <span class="spec-label">Производитель</span>
+                <span class="spec-value">{{ product.manufacturer }}</span>
+            </div>
+            {% endif %}
+            
+            <div class="spec-row">
+                <span class="spec-label">Категория</span>
+                <span class="spec-value">{{ product.category.name }}</span>
+            </div>
+            <div class="spec-row">
+                <span class="spec-label">В наличии</span>
+                <span class="spec-value">{{ product.stock }} шт.</span>
+            </div>
+            <div class="spec-row">
+                <span class="spec-label">Рейтинг</span>
+                <span class="spec-value">{{ product.rating }} / 5</span>
+            </div>
+            <div class="spec-row">
+                <span class="spec-label">Артикул</span>
+                <span class="spec-value">FF-{{ product.id|stringformat:"05d" }}</span>
+            </div>
+        </div>
+        
+        <div class="description-block">
+            <h3>Описание</h3>
+            <div class="description-text" id="descText" style="max-height: 120px; overflow: hidden; transition: max-height 0.3s ease;">
+                <p>{{ product.description }}</p>
+            </div>
+            <button onclick="toggleDesc()" id="descBtn" style="background: none; border: none; color: #A0522D; cursor: pointer; font-size: 1rem; margin-top: 0.5rem; text-decoration: underline;">Показать полностью ↓</button>
+        </div>
+    </div>
+</div>
+
+<!-- Блок рейтинга в информации о товаре -->
+<div class="rating-block">
+    <span class="stars">⭐ {{ product.rating }}</span>
+    <span>· {{ reviews.count }} отзывов</span>
+</div>
+
+<!-- Форма добавления отзыва (только для авторизованных) -->
+{% if user.is_authenticated %}
+    {% if not user_has_reviewed %}
+    <div style="background: white; padding: 2rem; border-radius: 15px; margin: 2rem 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <h3 style="color: #A0522D; margin-bottom: 1rem;">Оставить отзыв</h3>
+        <form method="post" action="{% url 'shop:add_review' product.slug %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Оценка</label>
+                <select name="rating" class="form-control" style="width: 200px;">
+                    <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                    <option value="4">⭐⭐⭐⭐ (4)</option>
+                    <option value="3">⭐⭐⭐ (3)</option>
+                    <option value="2">⭐⭐ (2)</option>
+                    <option value="1">⭐ (1)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Отзыв</label>
+                <textarea name="text" class="form-control" rows="4" placeholder="Напишите ваш отзыв..." required></textarea>
+            </div>
+            <button type="submit" class="btn">Отправить отзыв</button>
+        </form>
+    </div>
+    {% endif %}
+{% else %}
+    <p style="text-align: center; margin: 2rem 0;">
+        <a href="{% url 'shop:login' %}">Войдите</a>, чтобы оставить отзыв
+    </p>
+{% endif %}
+
+<!-- Список отзывов -->
+<div class="reviews-section">
+    <h2>Отзывы покупателей</h2>
+    {% for review in reviews %}
+    <div class="review-card">
+        <div class="review-header">
+            <span class="review-author">{{ review.user.username }}</span>
+            <span class="review-date">{{ review.created|date:"d.m.Y" }}</span>
+        </div>
+        <div class="stars">⭐ {{ review.rating }}</div>
+        <p class="review-text">{{ review.text }}</p>
+    </div>
+    {% empty %}
+    <p>Пока нет отзывов. Будьте первым!</p>
+    {% endfor %}
+</div>
+
+<div class="similar-products">
+    <h2>Смотрите также</h2>
+    <div class="similar-grid">
+        {% for similar in similar_products %}
+            {% if similar.stock > 0 %}  <!-- проверка в шаблоне -->
+            <a href="{% url 'shop:product_detail' similar.slug %}" class="similar-card">
+                <div class="similar-image">
+                    {% if similar.image %}
+                        <img src="{{ similar.image.url }}" alt="{{ similar.name }}">
+                    {% else %}
+                        <span style="font-size: 3rem;">🎎</span>
+                    {% endif %}
+                </div>
+                <div class="similar-info">
+                    <h4>{{ similar.name|truncatewords:4 }}</h4>
+                    <div class="similar-price">{{ similar.price }} ₽</div>
+                </div>
+            </a>
+            {% endif %}
+        {% empty %}
+        <p>Похожих товаров пока нет.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+function changeImage(src) {
+    document.getElementById('mainImg').src = src;
+    document.querySelectorAll('.thumbnails img').forEach(img => {
+        img.classList.remove('active');
+    });
+    event.target.classList.add('active');
+}
+</script>
+
+<script>
+function toggleDesc() {
+    var text = document.getElementById('descText');
+    var btn = document.getElementById('descBtn');
+    
+    if (text.style.maxHeight === '120px' || text.style.maxHeight === '') {
+        text.style.maxHeight = text.scrollHeight + 'px';
+        btn.textContent = 'Свернуть ↑';
+    } else {
+        text.style.maxHeight = '120px';
+        btn.textContent = 'Показать полностью ↓';
+    }
+}
+</script>
+{% endblock %}

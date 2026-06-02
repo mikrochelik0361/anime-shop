@@ -1,0 +1,38 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - KiraKira{% endblock %}
+
+{% block content %}
+<h2 class="section-title">{{ title }}</h2>
+
+<div class="products">
+    {% for product in products %}
+    <div class="product-card">
+        <div class="product-image" style="height: 250px; min-height: 250px; max-height: 250px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 10px;">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width: 100%; max-height: 230px; width: auto; height: auto; object-fit: contain;">
+            {% else %}
+                <div style="font-size: 4rem;">🎎</div>
+            {% endif %}
+        </div>
+        <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <div class="price">{{ product.price }} ₽</div>
+            <p>
+                ⭐ {{ product.rating }} 
+                {% if product.rating > 0 %}
+                    <span style="color: #999;">({{ product.review_set.count }} отзывов)</span>
+                {% endif %}
+            </p>
+            <p>В наличии: {{ product.stock }}</p>
+            <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-secondary">Подробнее</a>
+        </div>
+    </div>
+    {% empty %}
+    <div style="text-align: center; grid-column: 1 / -1; padding: 3rem;">
+        <p style="font-size: 1.2rem; color: #A0522D;">{{ empty_message }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

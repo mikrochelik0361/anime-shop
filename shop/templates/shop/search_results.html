@@ -1,0 +1,47 @@
+{% extends 'shop/base.html' %}
+{% load static %}
+
+{% block title %}Поиск: {{ query }} - FigurineFox{% endblock %}
+
+{% block content %}
+<h2 class="section-title">
+    {% if query %}
+        Результаты поиска: "{{ query }}"
+    {% else %}
+        Введите запрос для поиска
+    {% endif %}
+</h2>
+
+{% if products %}
+    <p style="text-align: center; color: #8B4513; margin-bottom: 2rem;">
+        Найдено товаров: {{ products.count }}
+    </p>
+    
+    <div class="products">
+        {% for product in products %}
+        <div class="product-card">
+            <div class="product-image">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <span style="font-size: 4rem;">🎎</span>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <h3>{{ product.name }}</h3>
+                <div class="price">{{ product.price }} ₽</div>
+                <p>⭐ {{ product.rating }} | В наличии: {{ product.stock }}</p>
+                <a href="{% url 'shop:product_detail' product.slug %}" class="btn btn-secondary">Подробнее</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    {% if query %}
+        <div style="text-align: center; padding: 3rem;">
+            <p style="font-size: 1.2rem; color: #A0522D;">По запросу "{{ query }}" ничего не найдено</p>
+            <a href="{% url 'shop:home' %}" class="btn">Вернуться в каталог</a>
+        </div>
+    {% endif %}
+{% endif %}
+{% endblock %}
